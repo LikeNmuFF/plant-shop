@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Cart — Verdant{% endblock %}
+{% block content %}
+
+<div class="page-layout">
+  <div class="page-header">
+    <h1>Your Cart</h1>
+    <p>{{ items|length }} item{{ 's' if items|length != 1 }}</p>
+  </div>
+
+  {% if items %}
+  <div class="cart-layout">
+    <form method="POST" action="{{ url_for('update_cart') }}">
+      <div class="cart-items">
+        {% for item in items %}
+        <div class="cart-row">
+          <div class="cart-emoji">{{ item.plant.image_emoji }}</div>
+          <div class="cart-details">
+            <a href="{{ url_for('plant_detail', plant_id=item.plant.id) }}" class="cart-name">{{ item.plant.name }}</a>
+            <p class="cart-sci">{{ item.plant.scientific_name }}</p>
+          </div>
+          <div class="cart-qty-wrap">
+            <input type="number" name="qty_{{ item.plant.id }}" value="{{ item.qty }}" min="0" max="{{ item.plant.stock_quantity }}" class="cart-qty">
+          </div>
+          <div class="cart-sub">${{ "%.2f"|format(item.subtotal) }}</div>
+          <a href="{{ url_for('remove_from_cart', plant_id=item.plant.id) }}" class="cart-remove">✕</a>
+        </div>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-ghost btn-sm">Update Cart</button>
+    </form>
+
+    <div class="cart-summary">
+      <h3>Order Summary</h3>
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span>${{ "%.2f"|format(total) }}</span>
+      </div>
+      <div class="summary-row">
+        <span>Shipping</span>
+        <span class="free-ship">Free</span>
+      </div>
+      <div class="summary-row summary-total">
+        <span>Total</span>
+        <span>${{ "%.2f"|format(total) }}</span>
+      </div>
+      <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-full">Proceed to Checkout</a>
+      <a href="{{ url_for('shop') }}" class="btn btn-ghost btn-full">Continue Shopping</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <span class="empty-icon">🛒</span>
+    <h3>Your cart is empty</h3>
+    <p>Looks like you haven't added any plants yet.</p>
+    <a href="{{ url_for('shop') }}" class="btn btn-primary">Browse Plants</a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

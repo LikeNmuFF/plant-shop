@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Orders — Verdant Admin{% endblock %}
+{% block content %}
+<div class="page-layout">
+  <div class="page-header">
+    <h1>Orders</h1>
+    <div class="admin-nav">
+      <a href="{{ url_for('admin_dashboard') }}" class="btn btn-ghost btn-sm">Overview</a>
+      <a href="{{ url_for('admin_plants') }}" class="btn btn-ghost btn-sm">Plants</a>
+      <a href="{{ url_for('admin_orders') }}" class="btn btn-primary btn-sm">Orders</a>
+    </div>
+  </div>
+
+  <div class="admin-panel wide">
+    <table class="admin-table">
+      <thead>
+        <tr><th>Order</th><th>Email</th><th>Date</th><th>Total</th><th>Status</th><th>Update</th></tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td><strong>VRD-{{ '%04d'|format(order.id) }}</strong></td>
+          <td>{{ order.email }}</td>
+          <td>{{ order.order_date.strftime('%b %d, %Y') }}</td>
+          <td>${{ "%.2f"|format(order.total_amount) }}</td>
+          <td><span class="status-badge status-{{ order.status|lower }}">{{ order.status }}</span></td>
+          <td>
+            <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}" class="inline-form">
+              <select name="status" class="status-select">
+                {% for s in ['Processing','Shipped','Delivered','Cancelled'] %}
+                <option {% if order.status==s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-ghost btn-sm">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

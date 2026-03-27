@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ plant.name }} — Verdant{% endblock %}
+{% block content %}
+
+<div class="detail-layout">
+  <div class="detail-visual">
+    <div class="detail-emoji">{{ plant.image_emoji }}</div>
+  </div>
+
+  <div class="detail-info">
+    <div class="detail-breadcrumb">
+      <a href="{{ url_for('shop') }}">Shop</a> / {{ plant.category.name if plant.category else '' }}
+    </div>
+    <span class="plant-difficulty diff-{{ plant.difficulty_level|lower }}">{{ plant.difficulty_level }}</span>
+    <h1 class="detail-name">{{ plant.name }}</h1>
+    <p class="detail-sci">{{ plant.scientific_name }}</p>
+    <p class="detail-price">${{ "%.2f"|format(plant.price) }}</p>
+
+    <div class="detail-badges">
+      <span class="badge">☀️ {{ plant.light_requirement }}</span>
+      <span class="badge">📏 {{ plant.size }}</span>
+      {% if plant.stock_quantity > 0 %}
+        <span class="badge badge-green">✓ In Stock ({{ plant.stock_quantity }})</span>
+      {% else %}
+        <span class="badge badge-red">Out of Stock</span>
+      {% endif %}
+    </div>
+
+    <p class="detail-desc">{{ plant.description }}</p>
+
+    {% if plant.stock_quantity > 0 %}
+      {% if current_user() %}
+        <form method="POST" action="{{ url_for('add_to_cart', plant_id=plant.id) }}" class="add-form">
+          <div class="qty-row">
+            <label>Qty</label>
+            <input type="number" name="quantity" value="1" min="1" max="{{ plant.stock_quantity }}" class="qty-input">
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg">Add to Cart</button>
+        </form>
+      {% else %}
+        <div class="add-form">
+          <p class="text-muted">Please log in or register to add to cart.</p>
+          <button type="button" class="btn btn-primary btn-lg" data-open-login>Log in to continue</button>
+        </div>
+      {% endif %}
+    {% endif %}
+
+    {% if plant.care_instructions %}
+    <div class="care-box">
+      <h4>🌱 Care Instructions</h4>
+      <p>{{ plant.care_instructions }}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if related %}
+<section class="related-section">
+  <h3>You might also like</h3>
+  <div class="plants-grid">
+    {% for p in related %}
+    <a href="{{ url_for('plant_detail', plant_id=p.id) }}" class="plant-card">
+      <div class="plant-emoji">{{ p.image_emoji }}</div>
+      <div class="plant-info">
+        <h3>{{ p.name }}</h3>
+        <p class="plant-sci">{{ p.scientific_name }}</p>
+        <div class="plant-footer">
+          <span class="plant-price">${{ "%.2f"|format(p.price) }}</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

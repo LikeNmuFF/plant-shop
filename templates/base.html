@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Verdant — Plant Shop{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="{{ url_for('index') }}" class="nav-logo">✦ Verdant</a>
+    <div class="nav-links">
+      <a href="{{ url_for('shop') }}">Shop</a>
+      {% if current_user() %}
+        <a href="{{ url_for('profile') }}">Profile</a>
+        {% if current_user().is_admin %}
+          <a href="{{ url_for('admin_dashboard') }}" class="admin-link">Admin</a>
+        {% endif %}
+        <a href="{{ url_for('logout') }}">Logout</a>
+      {% else %}
+        <a href="#" class="nav-account" data-open-login title="Sign in / register">👤 Account</a>
+      {% endif %}
+      <a href="{{ url_for('cart') }}" class="cart-link">
+        Cart
+        {% set count = get_cart_count() %}
+        {% if count > 0 %}<span class="cart-badge">{{ count }}</span>{% endif %}
+      </a>
+    </div>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for cat, msg in messages %}
+        <div class="flash flash-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+{% if not current_user() %}
+<div class="modal-backdrop" id="login-modal" aria-hidden="true">
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <button class="modal-close" data-close-login>&times;</button>
+    <div class="auth-card modal-card">
+      <div class="auth-logo">✦</div>
+      <h2 id="login-title">Welcome back</h2>
+      <p class="auth-sub">Sign in to continue</p>
+      <form method="POST" action="{{ url_for('login') }}" class="login-modal-form">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" required placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+      <p class="auth-switch">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-logo">✦ Verdant</span>
+      <p>Curated plants for thoughtful spaces.</p>
+    </div>
+    <div class="footer-links">
+      <a href="{{ url_for('shop') }}">Shop</a>
+      <a href="{{ url_for('cart') }}">Cart</a>
+    </div>
+  </div>
+  <p class="footer-copy">© 2026 Verdant Plant Shop</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

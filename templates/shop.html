@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Shop — Verdant{% endblock %}
+{% block content %}
+
+<div class="shop-layout">
+  <aside class="filter-sidebar">
+    <h3 class="filter-title">Filter</h3>
+    <form method="GET" action="{{ url_for('shop') }}" id="filter-form">
+      <input type="hidden" name="search" value="{{ search }}">
+
+      <div class="filter-group">
+        <label class="filter-label">Light</label>
+        {% for opt in ['Low Light','Medium Light','Bright Indirect','Direct Sun'] %}
+        <label class="filter-check">
+          <input type="radio" name="light" value="{{ opt }}" {% if filters.get('light')==opt %}checked{% endif %}>
+          {{ opt }}
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Difficulty</label>
+        {% for opt in ['Beginner','Intermediate','Advanced'] %}
+        <label class="filter-check">
+          <input type="radio" name="difficulty" value="{{ opt }}" {% if filters.get('difficulty')==opt %}checked{% endif %}>
+          {{ opt }}
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Size</label>
+        {% for opt in ['Small (under 6")','Medium (6-12")','Large (12-24")','Extra Large (24+")'] %}
+        <label class="filter-check">
+          <input type="radio" name="size" value="{{ opt }}" {% if filters.get('size')==opt %}checked{% endif %}>
+          {{ opt }}
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Category</label>
+        {% for cat in categories %}
+        <label class="filter-check">
+          <input type="radio" name="category" value="{{ cat.id }}" {% if filters.get('category')==cat.id|string %}checked{% endif %}>
+          {{ cat.icon }} {{ cat.name }}
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+        <a href="{{ url_for('shop') }}" class="btn btn-ghost btn-sm">Clear</a>
+      </div>
+    </form>
+  </aside>
+
+  <div class="shop-main">
+    <div class="shop-header">
+      <form method="GET" action="{{ url_for('shop') }}" class="search-form">
+        <input type="text" name="search" placeholder="Search plants…" value="{{ search }}" class="search-input">
+        <button type="submit" class="search-btn">→</button>
+      </form>
+      <p class="results-count">{{ plants|length }} plant{{ 's' if plants|length != 1 }}</p>
+    </div>
+
+    {% if plants %}
+    <div class="plants-grid">
+      {% for plant in plants %}
+      <div class="plant-card">
+        <a href="{{ url_for('plant_detail', plant_id=plant.id) }}">
+          <div class="plant-emoji">{{ plant.image_emoji }}</div>
+          <div class="plant-info">
+            <span class="plant-difficulty diff-{{ plant.difficulty_level|lower }}">{{ plant.difficulty_level }}</span>
+            <h3>{{ plant.name }}</h3>
+            <p class="plant-sci">{{ plant.scientific_name }}</p>
+            <div class="plant-meta">
+              <span class="plant-light">☀️ {{ plant.light_requirement }}</span>
+            </div>
+          </div>
+        </a>
+        <div class="plant-card-footer">
+          <span class="plant-price">${{ "%.2f"|format(plant.price) }}</span>
+          {% if current_user() %}
+          <form method="POST" action="{{ url_for('add_to_cart', plant_id=plant.id) }}">
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="btn-add">Add to Cart</button>
+          </form>
+          {% else %}
+          <button type="button" class="btn-add btn-ghost" data-open-login>Log in to buy</button>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <span class="empty-icon">🌱</span>
+      <h3>No plants found</h3>
+      <p>Try adjusting your filters.</p>
+      <a href="{{ url_for('shop') }}" class="btn btn-primary">Clear filters</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed — Verdant{% endblock %}
+{% block content %}
+
+<div class="confirm-page">
+  <div class="confirm-icon">✦</div>
+  <h1>Order Confirmed!</h1>
+  <p class="confirm-sub">Thank you for your order. Your plants are on their way.</p>
+
+  <div class="confirm-card">
+    <div class="confirm-row">
+      <span>Order #</span>
+      <strong>VRD-{{ '%04d'|format(order.id) }}</strong>
+    </div>
+    <div class="confirm-row">
+      <span>Date</span>
+      <strong>{{ order.order_date.strftime('%B %d, %Y') }}</strong>
+    </div>
+    <div class="confirm-row">
+      <span>Ship to</span>
+      <strong>{{ order.shipping_address }}</strong>
+    </div>
+    <div class="confirm-row">
+      <span>Status</span>
+      <span class="status-badge">{{ order.status }}</span>
+    </div>
+
+    <div class="confirm-divider"></div>
+
+    {% for item in order.items %}
+    <div class="confirm-item">
+      <span>{{ item.plant.image_emoji }} {{ item.plant.name }} × {{ item.quantity }}</span>
+      <span>${{ "%.2f"|format(item.price_at_time * item.quantity) }}</span>
+    </div>
+    {% endfor %}
+
+    <div class="confirm-divider"></div>
+    <div class="confirm-total">
+      <span>Total Paid</span>
+      <strong>${{ "%.2f"|format(order.total_amount) }}</strong>
+    </div>
+  </div>
+
+  <div class="confirm-actions">
+    <a href="{{ url_for('shop') }}" class="btn btn-primary">Continue Shopping</a>
+    {% if current_user() %}
+    <a href="{{ url_for('profile') }}" class="btn btn-ghost">View Orders</a>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

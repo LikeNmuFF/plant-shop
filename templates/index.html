@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Verdant — Plants for Thoughtful Spaces{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero-content">
+    <p class="hero-sub">New arrivals this season</p>
+    <h1 class="hero-title">Plants that<br><em>breathe life</em><br>into your space.</h1>
+    <a href="{{ url_for('shop') }}" class="btn btn-primary">Shop Collection</a>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-plant">🌿</div>
+    <div class="hero-accent">✦</div>
+  </div>
+</section>
+
+<section class="categories-section">
+  <div class="section-header">
+    <h2>Browse by Type</h2>
+  </div>
+  <div class="categories-grid">
+    {% for cat in categories %}
+    <a href="{{ url_for('shop', category=cat.id) }}" class="cat-card">
+      <span class="cat-icon">{{ cat.icon }}</span>
+      <span class="cat-name">{{ cat.name }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="featured-section">
+  <div class="section-header">
+    <h2>Featured Plants</h2>
+    <a href="{{ url_for('shop') }}" class="see-all">View All →</a>
+  </div>
+  <div class="plants-grid">
+    {% for plant in featured %}
+    <a href="{{ url_for('plant_detail', plant_id=plant.id) }}" class="plant-card">
+      <div class="plant-emoji">{{ plant.image_emoji }}</div>
+      <div class="plant-info">
+        <span class="plant-difficulty diff-{{ plant.difficulty_level|lower }}">{{ plant.difficulty_level }}</span>
+        <h3>{{ plant.name }}</h3>
+        <p class="plant-sci">{{ plant.scientific_name }}</p>
+        <div class="plant-meta">
+          <span class="plant-light">☀️ {{ plant.light_requirement }}</span>
+        </div>
+        <div class="plant-footer">
+          <span class="plant-price">${{ "%.2f"|format(plant.price) }}</span>
+          <span class="add-hint">View →</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="banner-section">
+  <div class="banner-inner">
+    <h2>Every plant. Carefully sourced.</h2>
+    <p>We partner with sustainable growers to bring you healthy, ethically grown plants delivered to your door.</p>
+    <a href="{{ url_for('shop') }}" class="btn btn-outline">Explore the Shop</a>
+  </div>
+</section>
+
+{% endblock %}

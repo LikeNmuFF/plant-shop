@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Manage Plants — Verdant Admin{% endblock %}
+{% block content %}
+<div class="page-layout">
+  <div class="page-header">
+    <h1>Manage Plants</h1>
+    <div class="admin-nav">
+      <a href="{{ url_for('admin_dashboard') }}" class="btn btn-ghost btn-sm">Overview</a>
+      <a href="{{ url_for('admin_plants') }}" class="btn btn-primary btn-sm">Plants</a>
+      <a href="{{ url_for('admin_orders') }}" class="btn btn-ghost btn-sm">Orders</a>
+    </div>
+  </div>
+
+  <div class="admin-grid">
+    <div class="admin-panel">
+      <h3>Add New Plant</h3>
+      <form method="POST">
+        <input type="hidden" name="action" value="add">
+        <div class="form-group"><label>Name</label><input type="text" name="name" required></div>
+        <div class="form-group"><label>Scientific Name</label><input type="text" name="scientific_name"></div>
+        <div class="form-group"><label>Description</label><textarea name="description" rows="2"></textarea></div>
+        <div class="form-group"><label>Care Instructions</label><textarea name="care_instructions" rows="2"></textarea></div>
+        <div class="form-row">
+          <div class="form-group"><label>Price ($)</label><input type="number" name="price" step="0.01" required></div>
+          <div class="form-group"><label>Stock</label><input type="number" name="stock" value="10"></div>
+        </div>
+        <div class="form-group">
+          <label>Emoji Icon</label>
+          <input type="text" name="image_emoji" value="🌿" maxlength="4">
+        </div>
+        <div class="form-group">
+          <label>Light</label>
+          <select name="light">
+            <option>Low Light</option><option>Medium Light</option>
+            <option>Bright Indirect</option><option>Direct Sun</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Size</label>
+          <select name="size">
+            <option>Small (under 6")</option><option>Medium (6-12")</option>
+            <option>Large (12-24")</option><option>Extra Large (24+")</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Difficulty</label>
+          <select name="difficulty">
+            <option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select name="category_id">
+            {% for cat in categories %}
+            <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group check-row">
+          <label><input type="checkbox" name="featured"> Featured on homepage</label>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Plant</button>
+      </form>
+    </div>
+
+    <div class="admin-panel wide">
+      <h3>All Plants ({{ plants|length }})</h3>
+      <table class="admin-table">
+        <thead>
+          <tr><th>Plant</th><th>Price</th><th>Stock</th><th>Difficulty</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for plant in plants %}
+          <tr>
+            <td><span class="ti">{{ plant.image_emoji }}</span> {{ plant.name }}</td>
+            <td>${{ "%.2f"|format(plant.price) }}</td>
+            <td>{% if plant.stock_quantity < 5 %}<span class="low-stock-badge">{% endif %}{{ plant.stock_quantity }}{% if plant.stock_quantity < 5 %}</span>{% endif %}</td>
+            <td><span class="plant-difficulty diff-{{ plant.difficulty_level|lower }}">{{ plant.difficulty_level }}</span></td>
+            <td>
+              <form method="POST" style="display:inline" onsubmit="return confirm('Delete this plant?')">
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="plant_id" value="{{ plant.id }}">
+                <button type="submit" class="btn-delete">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
